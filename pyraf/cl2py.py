@@ -15,7 +15,7 @@ from . import clscan
 from . import clparse
 from .clcache import codeCache
 
-from stsci.tools.irafglobals import Verbose
+from stsci.tools.irafglobals import Verbose, clFloat
 from stsci.tools import basicpar, minmatch, irafutils
 from . import irafpar
 from . import pyrafglobals
@@ -881,8 +881,8 @@ class VarList(GenericASTTraversal, ErrorTracker):
 
 _typeDict = {
     'int': 'int',
-    'real': 'float',
-    'double': 'float',
+    'real': 'clFloat',
+    'double': 'clFloat',
     'bool': 'bool',
     'string': 'string',
     'char': 'string',
@@ -902,6 +902,7 @@ _rfuncDict = {
     'int': {
         'int': None,
         'float': None,
+        'clFloat': None,
         'string': 'int',
         'bool': None,
         'unknown': 'int',
@@ -910,14 +911,25 @@ _rfuncDict = {
     'float': {
         'int': None,
         'float': None,
+        'clFloat': None,
         'string': 'float',
         'bool': 'float',
         'unknown': 'float',
         'indef': None
     },
+    'clFloat': {
+        'int': None,
+        'float': 'clFloat',
+        'clFloat': None,
+        'string': 'clFloat',
+        'bool': 'clFloat',
+        'unknown': 'clFloat',
+        'indef': None
+    },
     'string': {
         'int': 'str',
         'float': 'str',
+        'clFloat': 'str',
         'string': None,
         'bool': 'iraf.bool2str',
         'unknown': 'str',
@@ -926,6 +938,7 @@ _rfuncDict = {
     'bool': {
         'int': 'iraf.boolean',
         'float': 'iraf.boolean',
+        'clFloat': 'iraf.boolean',
         'string': 'iraf.boolean',
         'bool': None,
         'unknown': 'iraf.boolean',
@@ -934,6 +947,7 @@ _rfuncDict = {
     'indef': {
         'int': None,
         'float': None,
+        'clFloat': None,
         'string': None,
         'bool': None,
         'unknown': None,
@@ -942,6 +956,7 @@ _rfuncDict = {
     'unknown': {
         'int': None,
         'float': None,
+        'clFloat': None,
         'string': None,
         'bool': None,
         'unknown': None,
@@ -958,7 +973,7 @@ def _funcName(requireType, exprType):
 # set their required times and return the result type
 # (using standard promotion rules)
 
-_numberTypes = ['float', 'int', 'unknown']
+_numberTypes = ['clFloat', 'float', 'int', 'unknown']
 
 
 def _arithType(node1, node2):
@@ -993,7 +1008,7 @@ def _numberType(node):
     if node.exprType in _numberTypes:
         return node.exprType
     else:
-        node.requireType = 'float'
+        node.requireType = 'clFloat'
         return node.requireType
 
 

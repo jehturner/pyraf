@@ -1215,7 +1215,7 @@ def frac(x):
     if x == INDEF:
         return INDEF
     frac_part, int_part = _math.modf(x)
-    return frac_part
+    return clFloat(frac_part)
 
 
 def real(x):
@@ -1236,15 +1236,15 @@ def real(x):
                 x = x[0:m.start()]
             f = map(float, x.split(":"))
             f = list(map(abs, f))
-            return sign * clSexagesimal(*f)
+            return clFloat(sign * clSexagesimal(*f))
         else:
             x = _re.sub("[EdD]", "e", x, count=1)
             m = _re.search(r"[^0-9.e+-]", x)
             if m:
                 x = x[0:m.start()]
-            return float(x)
+            return clFloat(x)
     else:
-        return float(x)
+        return clFloat(x)
 
 
 def integer(x):
@@ -1320,7 +1320,7 @@ def rad(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.radians(value)
+        return clFloat(_math.radians(value))
 
 
 def deg(value):
@@ -1328,7 +1328,7 @@ def deg(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.degrees(value)
+        return clFloat(_math.degrees(value))
 
 
 def sin(value):
@@ -1336,7 +1336,7 @@ def sin(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.sin(value)
+        return clFloat(_math.sin(value))
 
 
 def asin(value):
@@ -1344,7 +1344,7 @@ def asin(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.asin(value)
+        return clFloat(_math.asin(value))
 
 
 def cos(value):
@@ -1352,7 +1352,7 @@ def cos(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.cos(value)
+        return clFloat(_math.cos(value))
 
 
 def acos(value):
@@ -1360,7 +1360,7 @@ def acos(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.acos(value)
+        return clFloat(_math.acos(value))
 
 
 def tan(value):
@@ -1368,7 +1368,7 @@ def tan(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.tan(value)
+        return clFloat(_math.tan(value))
 
 
 def atan2(x, y):
@@ -1376,7 +1376,7 @@ def atan2(x, y):
     if INDEF in (x, y):
         return INDEF
     else:
-        return _math.atan2(x, y)
+        return clFloat(_math.atan2(x, y))
 
 
 def dsin(value):
@@ -1384,7 +1384,7 @@ def dsin(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.sin(_math.radians(value))
+        return clFloat(_math.sin(_math.radians(value)))
 
 
 def dasin(value):
@@ -1392,7 +1392,7 @@ def dasin(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.degrees(_math.asin(value))
+        return clFloat(_math.degrees(_math.asin(value)))
 
 
 def dcos(value):
@@ -1400,7 +1400,7 @@ def dcos(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.cos(_math.radians(value))
+        return clFloat(_math.cos(_math.radians(value)))
 
 
 def dacos(value):
@@ -1408,7 +1408,7 @@ def dacos(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.degrees(_math.acos(value))
+        return clFloat(_math.degrees(_math.acos(value)))
 
 
 def dtan(value):
@@ -1416,7 +1416,7 @@ def dtan(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.tan(_math.radians(value))
+        return clFloat(_math.tan(_math.radians(value)))
 
 
 def datan2(x, y):
@@ -1424,7 +1424,7 @@ def datan2(x, y):
     if INDEF in (x, y):
         return INDEF
     else:
-        return _math.degrees(_math.atan2(x, y))
+        return clFloat(_math.degrees(_math.atan2(x, y)))
 
 
 def exp(value):
@@ -1432,7 +1432,7 @@ def exp(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.exp(value)
+        return clFloat(_math.exp(value))
 
 
 def log(value):
@@ -1440,7 +1440,7 @@ def log(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.log(value)
+        return clFloat(_math.log(value))
 
 
 def log10(value):
@@ -1448,7 +1448,7 @@ def log10(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.log10(value)
+        return clFloat(_math.log10(value))
 
 
 def sqrt(value):
@@ -1456,7 +1456,7 @@ def sqrt(value):
     if value == INDEF:
         return INDEF
     else:
-        return _math.sqrt(value)
+        return clFloat(_math.sqrt(value))
 
 
 def absvalue(value):
@@ -1464,7 +1464,10 @@ def absvalue(value):
     if value == INDEF:
         return INDEF
     else:
-        return abs(value)
+        if isinstance(value, float):
+            return clFloat(abs(value))
+        else:
+            return abs(value)
 
 
 def minimum(*args):
@@ -1472,7 +1475,10 @@ def minimum(*args):
     if INDEF in args:
         return INDEF
     else:
-        return min(*args)
+        value = min(*args)
+        if isinstance(value, float):
+            value = clFloat(value)
+        return value
 
 
 def maximum(*args):
@@ -1480,7 +1486,10 @@ def maximum(*args):
     if INDEF in args:
         return INDEF
     else:
-        return max(*args)
+        value = max(*args)
+        if isinstance(value, float):
+            value = clFloat(value)
+        return value
 
 
 def hypot(x, y):
@@ -1488,7 +1497,7 @@ def hypot(x, y):
     if INDEF in (x, y):
         return INDEF
     else:
-        return _math.hypot(x, y)
+        return clFloat(_math.hypot(x, y))
 
 
 def sign(value):
@@ -1559,7 +1568,7 @@ def osfn(filename):
 
 def clSexagesimal(d, m, s=0):
     """Convert d:m:s value to float"""
-    return (d + (m + s / 60.0) / 60.0)
+    return clFloat(d + (m + s / 60.0) / 60.0)
 
 
 def clDms(x, digits=1, seconds=1):
@@ -1952,9 +1961,23 @@ def fscan(theLocals, line, *namelist, **kw):
         elif strconv[i]:
             cmd = namelist[i] + ' = ' + strconv[i] + '(' + repr(f[i]) + ')'
         else:
-            cmd = namelist[i] + ' = ' + repr(f[i])
+            try:
+                val = float(f[i])
+            except ValueError:
+                val = None
+            else:
+                try:
+                    int(f[i])
+                except ValueError:
+                    pass
+                else:
+                    val = None
+            if val:
+                cmd = namelist[i] + ' = iraf.clFloat(' + repr(f[i]) + ')'
+            else:
+                cmd = namelist[i] + ' = ' + repr(f[i])
         try:
-            exec(cmd, theLocals)
+            exec(cmd, {'iraf': iraf}, theLocals)
             n_actual += 1
         except ValueError:
             break
@@ -2000,9 +2023,23 @@ def fscanf(theLocals, line, format, *namelist, **kw):
                         repr(list(kw.keys())))
     n_actual = 0  # this will be the actual number of values converted
     for i in range(n):
-        cmd = namelist[i] + ' = ' + repr(f[i])
         try:
-            exec(cmd, theLocals)
+            val = float(f[i])
+        except ValueError:
+            val = None
+        else:
+            try:
+                int(f[i])
+            except ValueError:
+                pass
+            else:
+                val = None
+        if val:
+            cmd = namelist[i] + ' = iraf.clFloat(' + repr(f[i]) + ')'
+        else:
+            cmd = namelist[i] + ' = ' + repr(f[i])
+        try:
+            exec(cmd, {'iraf': iraf}, theLocals)
             n_actual += 1
         except ValueError:
             break
